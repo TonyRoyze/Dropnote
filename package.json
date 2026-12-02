@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.1",
+    "@radix-ui/react-checkbox": "^1.4.1",
     "@supabase/supabase-js": "2.118.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.2",
