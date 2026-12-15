@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
-import { ArrowDown, ArrowUp, Check, ChevronLeft, Clipboard, Copy, GripVertical, Pencil, Link2, LoaderCircle, RefreshCw, Send, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronLeft, Clipboard, Copy, GripVertical, Pencil, Link2, LoaderCircle, RefreshCw, Send, Trash2 } from 'lucide-react';
 import QuickCopyDialog from './QuickCopyDialog';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
-import { Kbd } from './ui/kbd';
+import { Shortcut } from './Shortcut';
+import { Modal } from './Modal';
 import { Textarea } from './ui/textarea';
 
 type Note = { id: string; content: string; created_at: string };
@@ -215,29 +216,53 @@ export default function RoomApp({ supabaseUrl = '', supabaseKey = '' }: Props) {
 
 	const formatTime = (date: string) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(date));
 
-	if (!room) return <main className="px-4 pb-5 sm:px-8 sm:pb-8"><div className="mx-auto max-w-4xl py-16 text-sm text-[#81788f]" role={error ? 'alert' : 'status'}>{error || (busy ? 'Opening room…' : 'Opening room…')}</div></main>;
+	if (!room) return <main className="mx-auto max-w-lg px-5 py-20 text-center text-muted-foreground">
+		{error ? <><p role="alert">{error}</p><a href="/" className="mt-4 inline-block font-semibold text-primary">Return home</a></>
+			: <p role="status">Opening room…</p>}
+	</main>;
 
-	return <main className="px-4 pb-5 sm:px-8 sm:pb-8">
-		<section className="mx-auto w-full max-w-4xl pb-12 pt-10 sm:pt-16">
-			<div className="mb-8 flex flex-col gap-5 border-b border-[#e3dcec] pb-6 sm:flex-row sm:items-end sm:justify-between">
-				<div><a href="/" className="mb-3 inline-flex items-center gap-1 text-xs text-[#81788f] hover:text-[#6d4ca3]"><ChevronLeft size={15}/> All rooms</a><div className="flex items-center gap-3"><h1 className="text-4xl font-semibold tracking-[-0.06em] text-[#2b2439]">Room <span className="font-mono text-[#765b9b]">{room}</span></h1><button aria-label="Copy room link" onClick={() => void copyText(window.location.href, 'room')} className="grid size-9 place-items-center rounded-lg text-[#786f88] hover:bg-white">{copied === 'room' ? <Check size={17}/> : <Link2 size={17}/>}</button></div><p className="mt-2 text-sm text-[#81788f]">Anything you drop here is ready to copy anywhere.</p></div>
-				<div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => void copyText(room, 'code')} className="w-fit">{copied === 'code' ? <Check size={16}/> : <Copy size={16}/>} {copied === 'code' ? 'Copied' : 'Copy room code'}</Button><Button variant="destructive" onClick={() => { setDeleteCode(''); setShowDelete(true); }} className="w-fit"><Trash2 size={16}/> Delete room</Button></div>
+	return <main className="mx-auto w-full max-w-[54rem] px-4 pb-8 sm:px-8">
+		<section className="pt-3 sm:pt-8">
+			<a href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"><ChevronLeft size={16}/> Home</a>
+			<div className="mb-6 mt-3 flex flex-wrap items-center justify-between gap-3">
+				<h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Room <span className="font-mono tracking-normal text-primary">{room}</span></h1>
+				<div className="flex gap-2">
+					<Button variant="outline" onClick={() => void copyText(room, 'code')} className="px-3">{copied === 'code' ? <Check size={16}/> : <Copy size={16}/>} {copied === 'code' ? 'Copied' : 'Copy code'}</Button>
+					<Button variant="outline" onClick={() => void copyText(window.location.href, 'room')} className="px-3">{copied === 'room' ? <Check size={16}/> : <Link2 size={16}/>} {copied === 'room' ? 'Copied' : 'Copy link'}</Button>
+				</div>
 			</div>
-			<form onSubmit={postNote} className="overflow-hidden rounded-2xl border border-[#e3dcec] bg-white shadow-[0_14px_45px_-35px_rgba(33,54,44,.4)]">
-				<Textarea ref={textAreaRef} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') void postNote(event); }} placeholder="Paste or type something to share…" aria-label="Note to share" maxLength={10000} rows={4} className="min-h-[160px] resize-none overflow-hidden border-0 px-5 py-5 text-[15px] leading-7 shadow-none placeholder:text-[#a198ae] focus-visible:border-0 focus-visible:ring-0" />
-				<div className="flex items-center justify-between border-t border-[#f1edf7] px-4 py-3"><span className="flex items-center gap-1.5 text-xs text-[#a198ae]"><span>{draft.length}/10,000</span><span className="hidden items-center gap-1.5 sm:inline-flex"><span>·</span><Kbd>⌘ / Ctrl</Kbd><span>+</span><Kbd>Enter</Kbd><span>to send</span></span></span><Button type="submit" disabled={!draft.trim() || busy} className="rounded-lg">{busy ? <LoaderCircle className="animate-spin" size={16}/> : <Send size={16}/>} Add to room</Button></div>
+			<form onSubmit={postNote} className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm focus-within:border-ring focus-within:ring-4 focus-within:ring-primary/10">
+				<Textarea ref={textAreaRef} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') void postNote(event); }} placeholder="Paste a link, snippet, or note…" aria-label="Note to share" maxLength={10000} rows={3} className="min-h-28 max-h-[45dvh] resize-none overflow-y-auto border-0 p-5 text-base leading-6 shadow-none md:text-base focus-visible:ring-0" />
+				<div className="flex items-center justify-between px-4 pb-4">
+					<span className="text-xs tabular-nums text-muted-foreground">{draft.length.toLocaleString()} / 10,000</span>
+					<Button type="submit" disabled={!draft.trim() || busy}>{busy ? <LoaderCircle className="animate-spin" size={16}/> : <Send size={16}/>} Add note <Shortcut action="Enter"/></Button>
+				</div>
 			</form>
-			{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
-			<div className="mb-3 mt-9 flex flex-wrap items-center justify-between gap-3"><h2 className="text-sm font-semibold text-[#4a415a]">Shared notes <span className="ml-1 font-normal text-[#a098ad]">{notes.length}</span></h2><div className="flex flex-wrap items-center gap-2"><Button variant="ghost" size="sm" onClick={() => setShowQuickCopy(true)} className="h-8 gap-1.5 px-2 text-xs"><Copy size={14}/> Quick copy <Kbd>⌘ / Ctrl G</Kbd></Button><label className="flex cursor-pointer items-center gap-2 text-xs text-[#81788f]"><Checkbox checked={oldestFirst} onCheckedChange={(value) => {
+			{error && !showDelete && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+			<div className="mb-4 mt-8 flex flex-wrap items-center justify-between gap-3">
+				<h2 className="flex items-center gap-2 text-lg font-bold">Notes <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm text-primary">{notes.length}</span></h2>
+				<div className="flex flex-wrap items-center gap-3">
+					<Button variant="outline" size="sm" onClick={() => setShowQuickCopy(true)} className="h-9 px-2.5"><Copy size={15}/> Quick copy <Shortcut action="G"/></Button>
+					<label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground"><Checkbox checked={oldestFirst} onCheckedChange={(value) => {
 				const checked = value === true;
 				setOldestFirst(checked);
 				try { localStorage.setItem('dropnote-oldest-first', String(checked)); } catch { /* Keep the preference for this session. */ }
-			}} /> Oldest first</label><Button variant="ghost" size="sm" aria-label="Refresh shared notes"  onClick={() => void loadNotes(room)} className="h-8 gap-1.5 px-2 text-xs"><RefreshCw size={14}/> Refresh</Button></div></div><p className="mb-3 text-xs text-[#898197]">Drag a note by its handle or use the arrows to reorder. Oldest first reverses the shared order.</p>
-			{notes.length === 0 ? <div className="rounded-2xl border border-dashed border-[#ddd5e9] px-6 py-14 text-center"><div className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-[#efeaf7] text-[#725498]"><Clipboard size={19}/></div><h3 className="text-sm font-medium text-[#4a415a]">Nothing in the room yet</h3><p className="mt-1 text-sm text-[#928aa0]">Drop in a note, link, or snippet to get started.</p></div> : <div className="relative space-y-3 pl-7 before:absolute before:bottom-0 before:left-3 before:top-0 before:w-px before:bg-[#ddd5e9]">{visibleNotes.map((note, index) => <article key={note.id}
+			}} /> Oldest first</label>
+					<Button variant="ghost" size="icon" aria-label="Refresh notes" title="Refresh notes" onClick={() => void loadNotes(room)}><RefreshCw size={16}/></Button>
+				</div>
+			</div>
+			{notes.length === 0 ? <div className="rounded-2xl border border-dashed border-input px-5 py-10 text-center">
+				<div className="mx-auto mb-3 grid size-12 -rotate-6 place-items-center rounded-2xl bg-muted text-primary"><Clipboard size={23}/></div>
+				<h3 className="font-semibold">No notes yet</h3>
+				<p className="mt-1 text-sm text-muted-foreground">{client ? 'Add a note above, then open this room on another device to copy it.' : 'Add a note above to save it in this browser.'}</p>
+			</div> : <div className="space-y-3">{visibleNotes.map((note, index) => <article key={note.id}
 					onDragOver={(event) => { if (draggingId && !busy) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setDropId(note.id); } }}
 					onDrop={(event) => { event.preventDefault(); if (draggingId) void reorderNote(draggingId, note.id); setDraggingId(''); setDropId(''); }}
 					data-drop-target={dropId === note.id && draggingId !== note.id}
-					className="group relative data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-[#7958ad] rounded-2xl border border-[#e5def0] bg-white px-5 py-4 transition-colors before:absolute before:-left-5 before:top-6 before:size-2 before:rounded-full before:bg-[#7958ad] before:ring-4 before:ring-[#f7f4fb] hover:border-[#d4c8e8]"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#898197]">{formatTime(note.created_at)} <span className="mx-1 text-[#d2c9de]">/</span> Note {notes.length - notes.findIndex(item => item.id === note.id)}</span><div className="note-controls">
+					className="note-card rounded-2xl border border-border bg-white p-4 data-[drop-target=true]:ring-2 data-[drop-target=true]:ring-primary sm:px-5">
+					<div className="note-heading mb-3 flex flex-wrap items-center justify-between gap-2">
+						<span className="text-xs text-muted-foreground"><strong className="mr-2 text-sm font-semibold text-primary">Note {oldestFirst ? index + 1 : notes.length - index}</strong>{formatTime(note.created_at)}</span>
+						<div className="note-controls">
 						<div role="group" aria-label="Edit and delete" className="note-action-group">
 							<button type="button" className="note-action" aria-label="Edit note" title="Edit note" disabled={busy || !!editingId} onClick={() => { setEditingId(note.id); setEditDraft(note.content); }}><Pencil/></button>
 							<button type="button" className="note-action" aria-label="Delete note" title="Delete note" disabled={busy || !!editingId} onClick={() => void changeNote(note.id, 'delete')}><Trash2/></button>
@@ -248,12 +273,25 @@ export default function RoomApp({ supabaseUrl = '', supabaseKey = '' }: Props) {
 						</div>
 						<div role="group" aria-label="Copy" className="note-action-group">
 							<button type="button" className="note-action" aria-label="Copy note reference" title={copied === 'ref-' + note.id ? 'Reference copied' : 'Copy reference'} onClick={() => void copyText('dropnote:' + room + ':' + note.id, 'ref-' + note.id)}>{copied === 'ref-' + note.id ? <Check/> : <Link2/>}</button>
-							<button type="button" className="note-action" aria-label="Copy note" title={copied === note.id ? 'Copied' : 'Copy note'} onClick={() => void copyText(note.content, note.id)}>{copied === note.id ? <Check/> : <Copy/>}</button>
+							<button type="button" className="note-action copy-note" aria-label="Copy note" title={copied === note.id ? 'Copied' : 'Copy note'} onClick={() => void copyText(note.content, note.id)}>{copied === note.id ? <Check/> : <Copy/>}</button>
 						</div>
-						<button type="button" draggable={!busy && !editingId} disabled={busy || !!editingId} aria-label="Drag to reorder note" title="Drag to reorder" className="note-action note-drag-handle" onDragStart={(event) => { setDraggingId(note.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', note.id); }} onDragEnd={() => { setDraggingId(''); setDropId(''); }}><GripVertical size={16}/></button></div></div>{editingId === note.id ? <form onSubmit={(event) => { event.preventDefault(); void changeNote(note.id, 'edit'); }}><Textarea autoFocus aria-label="Edit note content" value={editDraft} maxLength={10000} rows={4} disabled={busy} onChange={(event) => setEditDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape' && !busy) setEditingId(''); }} /><div className="mt-3 flex justify-end gap-2"><Button type="button" variant="outline" disabled={busy} onClick={() => setEditingId('')}>Cancel</Button><Button type="submit" disabled={busy || !editDraft.trim()}>Save changes</Button></div></form> : <pre className="overflow-x-auto whitespace-pre-wrap break-words font-sans text-sm leading-6 text-[#423a50]">{note.content}</pre>}</article>)}</div>}
+						<button type="button" draggable={!busy && !editingId} disabled={busy || !!editingId} aria-label="Drag to reorder note" title="Drag to reorder" className="note-action note-drag-handle" onDragStart={(event) => { setDraggingId(note.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', note.id); }} onDragEnd={() => { setDraggingId(''); setDropId(''); }}><GripVertical size={16}/></button></div></div>{editingId === note.id ? <form onSubmit={(event) => { event.preventDefault(); void changeNote(note.id, 'edit'); }}><Textarea autoFocus aria-label="Edit note content" value={editDraft} maxLength={10000} rows={4} disabled={busy} onChange={(event) => setEditDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape' && !busy) setEditingId(''); }} /><div className="mt-3 flex justify-end gap-2"><Button type="button" variant="outline" disabled={busy} onClick={() => setEditingId('')}>Cancel</Button><Button type="submit" disabled={busy || !editDraft.trim()}>Save changes</Button></div></form> : <pre className="overflow-x-auto whitespace-pre-wrap break-words font-sans text-base leading-6 text-foreground">{note.content}</pre>}</article>)}</div>}
+			<div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+				<p className="text-xs text-muted-foreground">{client ? 'Anyone with the code can view and edit this room.' : 'This room is only available in this browser.'}</p>
+				<Button variant="ghost" className="px-2 hover:bg-red-50 hover:text-destructive" disabled={busy} onClick={() => { setError(''); setDeleteCode(''); setShowDelete(true); }}><Trash2 size={15}/> Delete room</Button>
+			</div>
 		</section>
 		<p role="status" aria-live="polite" className="sr-only">{copied ? 'Copied to clipboard' : ''}</p>
-		{showQuickCopy && <QuickCopyDialog notes={visibleNotes.map(note => ({ ...note, number: notes.length - notes.findIndex(item => item.id === note.id) }))} onCopy={note => copyText(note.content, note.id)} onClose={() => setShowQuickCopy(false)}/>}
-		{showDelete && <div className="fixed inset-0 z-30 grid place-items-center bg-[#251d34]/40 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setShowDelete(false); }}><div role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-description" className="w-full max-w-sm rounded-2xl border border-[#e5def0] bg-[#fbf9fe] p-6 shadow-2xl"><div className="mb-4 flex items-start justify-between"><div><h2 id="delete-title" className="text-lg font-semibold tracking-tight text-[#30283f]">Permanently delete room?</h2><p id="delete-description" className="mt-2 text-sm leading-6 text-[#81788f]">This permanently deletes room <span className="font-mono font-semibold text-[#30283f]">{room}</span> and every note in it for everyone. This cannot be undone.</p></div><button aria-label="Close dialog" disabled={busy} onClick={() => setShowDelete(false)} className="grid size-8 shrink-0 place-items-center rounded-lg text-[#7f758e] hover:bg-[#f1edf7]"><X size={17}/></button></div><label htmlFor="delete-room-code" className="mb-2 block text-sm font-medium text-[#4a415a]">Type {room} to confirm</label><input id="delete-room-code" autoCapitalize="characters" value={deleteCode} onChange={(event) => setDeleteCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5))} maxLength={5} className="h-12 w-full rounded-lg border border-[#ded5ea] bg-white px-4 font-mono text-lg tracking-[0.2em] outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100" />{error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}<div className="mt-5 flex justify-end gap-2"><Button type="button" variant="outline" disabled={busy} onClick={() => setShowDelete(false)}>Cancel</Button><Button type="button" variant="destructive" disabled={busy || deleteCode !== room} onClick={() => void deleteRoom()}>{busy ? <LoaderCircle className="animate-spin" size={16}/> : <Trash2 size={16}/>} Delete permanently</Button></div></div></div>}
+		{showQuickCopy && <QuickCopyDialog notes={visibleNotes.map((note, index) => ({ ...note, number: oldestFirst ? index + 1 : notes.length - index }))} onCopy={note => copyText(note.content, note.id)} onClose={() => setShowQuickCopy(false)}/>}
+		{showDelete && <Modal title="Delete room?" busy={busy} onClose={() => { setError(''); setShowDelete(false); }}>
+			<p className="mt-2 text-sm text-muted-foreground">This permanently deletes every note in this room{client ? ' for everyone' : ''}. This cannot be undone.</p>
+			<label htmlFor="delete-room-code" className="modal-label">Type <strong>{room}</strong> to confirm.</label>
+			<input id="delete-room-code" autoCapitalize="characters" value={deleteCode} onChange={event => setDeleteCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5))} maxLength={5} className="room-input" />
+			{error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+			<div className="mt-5 flex flex-wrap justify-end gap-2">
+				<Button variant="outline" disabled={busy} onClick={() => { setError(''); setShowDelete(false); }}>Cancel</Button>
+				<Button variant="destructive" disabled={busy || deleteCode !== room} onClick={() => void deleteRoom()}>{busy ? <LoaderCircle className="animate-spin" size={16}/> : <Trash2 size={16}/>} Delete permanently</Button>
+			</div>
+		</Modal>}
 	</main>;
 }

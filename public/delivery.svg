@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 460" fill="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#e4deff"/><stop offset="1" stop-color="#f2efff"/>
+  </linearGradient>
+  <linearGradient id="plumage" x2=".35" y2="1">
+   <stop stop-color="#a893ff"/><stop offset="1" stop-color="#7961e7"/>
+  </linearGradient>
+  <path id="star" d="M0-14Q2-2 12 0Q2 2 0 14Q-2 2-12 0Q-2-2 0-14Z"/>
+  <path id="cloud" d="M0 36Q0 14 25 18C35-11 78-6 80 21Q104 16 108 36Z"/>
+ </defs>
+ <circle cx="287" cy="230" r="203" fill="url(#sky)"/>
+ <g fill="#fff"><use href="#cloud" transform="translate(63 161)"/><use href="#cloud" transform="translate(364 286) scale(1.25)"/><use href="#cloud" transform="translate(326 76) scale(.65)"/></g>
+ <path d="M14 336C49 383 176 404 164 346C151 290 59 366 182 406C253 429 300 393 326 358" stroke="#9382de" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 10"/>
+ <g fill="#ffce56" stroke="#35286a" stroke-width="2.5" stroke-linejoin="round">
+  <use href="#star" transform="translate(95 109) scale(1.2)"/>
+  <use href="#star" transform="translate(461 247)"/>
+  <use href="#star" transform="translate(231 345) scale(.8)"/>
+ </g>
+ <g fill="#9781f5">
+  <use href="#star" transform="translate(493 129) scale(.85)"/><use href="#star" transform="translate(68 276) scale(.7)"/>
+  <circle cx="156" cy="290" r="4"/><circle cx="404" cy="65" r="5"/><circle cx="445" cy="364" r="5"/><circle cx="119" cy="78" r="3"/>
+ </g>
+ <g stroke="#302357" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+  <!-- Tail and far wing -->
+  <path fill="#644bcc" d="M236 251Q202 273 143 271Q168 296 207 289L181 307Q231 309 264 273Z"/>
+  <path fill="#7259d7" d="M257 164Q271 104 337 44Q350 74 321 117L349 91Q351 136 311 163Z"/>
+  <path fill="url(#plumage)" d="M206 204Q219 170 258 147L262 101Q283 104 303 126Q335 118 368 139L408 129L392 173C421 234 358 290 279 296Q210 294 188 246Z"/>
+  <path fill="#d4c6ff" stroke="none" d="M225 270Q261 206 358 229Q336 278 282 293Q248 292 225 270Z"/>
+  <path stroke="#a68bec" stroke-width="4" d="M257 265q5 10 14 1m12-9q5 10 14 0m10-7q5 10 14-1"/>
+  <!-- Near wing -->
+  <path fill="url(#plumage)" d="M250 186C206 169 170 126 135 67Q106 98 150 163L110 130Q104 170 156 204L118 191Q132 236 200 244Q220 248 236 235"/>
+  <path stroke="#5e48be" stroke-width="6" d="M166 159Q188 186 213 195M172 199L194 210"/>
+  <!-- Face -->
+  <path fill="#fffdfa" d="M333 165C319 138 275 142 267 177C257 221 307 246 329 250C354 248 399 231 392 192C386 159 357 150 333 165Z"/>
+  <g fill="#302357" stroke="none">
+   <ellipse cx="310" cy="191" rx="12" ry="16"/><ellipse cx="363" cy="197" rx="12" ry="16"/>
+   <g fill="white"><circle cx="314" cy="186" r="4"/><circle cx="367" cy="192" r="4"/></g>
+   <g fill="#ffb4ab"><ellipse cx="292" cy="209" rx="10" ry="5"/><ellipse cx="373" cy="217" rx="8" ry="4"/></g>
+  </g>
+  <path fill="#ffbe49" stroke-width="3.5" d="M324 208Q335 198 345 210L333 224Z"/>
+  <g transform="translate(284 279) rotate(13)">
+   <path fill="#ffda74" d="M0 0H106V79L81 104H0Z"/>
+   <path fill="#ffaf42" d="M106 79H81V104Z"/>
+   <path d="M22 34H82M22 52H75M22 70H53" stroke-width="4"/>
+   <path fill="#ffba47" stroke-width="4" d="M10 3V-5a9 9 0 0 1 18 0V3a9 9 0 0 1-18 0ZM37 3V-5a9 9 0 0 1 18 0V3a9 9 0 0 1-18 0Z"/>
+  </g>
+  <path stroke-width="4" d="M425 178l24-9m-21 25h14M101 227l-34-5m48 23-23-2"/>
+ </g>
+</svg>

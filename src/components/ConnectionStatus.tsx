@@ -15,8 +15,8 @@ export default function ConnectionStatus({ shared, activeRoom = false }: Props) 
 		return () => window.removeEventListener('dropnote:connection', onConnection);
 	}, []);
 
-	return <div className="flex items-center gap-2 text-xs text-[#786f88]">
-		<span className={`size-2 rounded-full ${shared ? activeRoom ? connected ? 'bg-[#7654a6]' : 'bg-[#cf9c49]' : 'bg-[#7654a6]' : 'bg-[#a49bb1]'}`} />
-		<span>{shared ? activeRoom ? connected ? 'Synced' : 'Connecting' : 'Shared rooms' : 'This browser'}</span>
+	return <div role="status" className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+		<span className={`size-2 rounded-full ${shared ? activeRoom ? connected ? 'bg-[#25986d] ring-4 ring-[#def4ea]' : 'bg-[#cf9c49]' : 'bg-[#25986d] ring-4 ring-[#def4ea]' : 'bg-[#a49bb1]'}`} />
+		<span>{shared ? activeRoom ? connected ? 'Synced' : 'Connecting' : 'Shared rooms' : 'Local only'}</span>
 	</div>;
 }
